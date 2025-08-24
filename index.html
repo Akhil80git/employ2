@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gym Membership System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 8px 0;
+      width: 95%;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #markInBtn {
+      background-color: #2ecc71;
+    }
+    #markInBtn:hover {
+      background-color: #27ae60;
+    }
+    #markOutBtn {
+      background-color: #e74c3c;
+    }
+    #markOutBtn:hover {
+      background-color: #c0392b;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      text-align: left;
+      border-left: 4px solid #3498db;
+    }
+    .clock {
+      font-size: 24px;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      font-weight: bold;
+    }
+    .member-list {
+      margin: 15px 0;
+      text-align: left;
+    }
+    .member-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .member-info {
+      flex: 1;
+    }
+    .member-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .member-details {
+      font-size: 12px;
+      color: #7f8c8d;
+    }
+    .member-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ecf0f1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 10px;
+      font-weight: bold;
+      position: relative;
+    }
+    .status-circle.active {
+      background: conic-gradient(#2ecc71 0%, #2ecc71 0%, #ecf0f1 0%);
+    }
+    .status-circle.inactive {
+      background: conic-gradient(#e74c3c 0%, #e74c3c 0%, #ecf0f1 0%);
+    }
+    .status-circle::before {
+      content: '';
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: white;
+    }
+    .status-time {
+      position: relative;
+      font-size: 10px;
+    }
+    .status-fees {
+      background: #f0f8ff;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      min-width: 70px;
+      text-align: center;
+    }
+    .highlight {
+      font-weight: bold;
+      color: #e74c3c;
+    }
+    .live-tracker {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f0f8ff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .time-box, .fees-box {
+      text-align: center;
+      padding: 10px;
+    }
+    .time-value, .fees-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+    .time-label, .fees-label {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-top: 5px;
+    }
+    .current-status {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .status-in {
+      color: #2ecc71;
+    }
+    .status-out {
+      color: #e74c3c;
+    }
+    .progress-container {
+      width: 100%;
+      height: 10px;
+      background: #ecf0f1;
+      border-radius: 5px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #2ecc71;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .member-mark-out {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .member-mark-out:hover {
+      background-color: #c0392b;
+    }
+    .member-mark-in {
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+    }
+    .member-mark-in:hover {
+      background-color: #27ae60;
+    }
+    .membership-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .membership-option {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .membership-option.selected {
+      background-color: #3498db;
+      color: white;
+      border-color: #2980b9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏋️ Gym Membership System</h1>
+
+    <div class="clock" id="clock">00:00:00</div>
+
+    <!-- Member Management Section -->
+    <h2>➕ Add New Member</h2>
+    <input type="text" id="name" placeholder="Member Name" />
+    <input type="number" id="dailyTime" placeholder="Daily Allotted Time (minutes)" min="1" step="1" />
+    <input type="number" id="membershipFees" placeholder="Membership Fees (₹)" min="0" step="100" />
+    
+    <div class="membership-options">
+      <div class="membership-option" onclick="selectMembership(1)">1 Month</div>
+      <div class="membership-option" onclick="selectMembership(3)">3 Months</div>
+      <div class="membership-option" onclick="selectMembership(6)">6 Months</div>
+      <div class="membership-option" onclick="selectMembership(12)">12 Months</div>
+    </div>
+    
+    <button onclick="addMember()">➕ Add Member</button>
+
+    <hr>
+
+    <!-- Attendance Section -->
+    <h2>📝 Mark Attendance</h2>
+    <select id="memberSelect">
+      <option value="">🔽 Select Member</option>
+    </select>
+    <button id="markInBtn" onclick="markIn()">🟢 Mark IN</button>
+    <button id="markOutBtn" onclick="markOut()">🔴 Mark OUT</button>
+
+    <!-- Live Tracker -->
+    <div class="live-tracker" id="liveTracker" style="display: none;">
+      <div class="time-box">
+        <div class="time-value" id="timeValue">00:00:00</div>
+        <div class="time-label">TIME USED</div>
+      </div>
+      <div class="fees-box">
+        <div class="fees-value" id="feesValue">₹0.00</div>
+        <div class="fees-label">PENALTY TODAY</div>
+      </div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="current-status" id="currentStatus"></div>
+
+    <!-- Current Day Summary -->
+    <div class="result" id="result">
+      <strong>Today's Summary</strong><br/>
+      Select a member and mark attendance to see details.
+    </div>
+
+    <!-- Member List -->
+    <h2>👥 Member List</h2>
+    <div class="member-list" id="memberList"></div>
+  </div>
+
+  <script>
+    // In-memory database for demonstration
+    let members = JSON.parse(localStorage.getItem('members')) || [];
+    let attendanceRecords = JSON.parse(localStorage.getItem('attendance')) || [];
+    let liveTimerInterval = null;
+    let currentInTime = null;
+    let currentMember = null;
+    let memberTimers = {};
+    let selectedMembershipDuration = 1; // Default to 1 month
+
+    // ⏱️ Real-time Clock
+    function updateClock() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('en-IN', { hour12: false });
+      document.getElementById("clock").textContent = timeString;
+      setTimeout(updateClock, 1000);
+    }
+    updateClock();
+
+    // Select membership duration
+    function selectMembership(months) {
+      selectedMembershipDuration = months;
+      const options = document.querySelectorAll('.membership-option');
+      options.forEach(opt => {
+        opt.classList.remove('selected');
+        if (parseInt(opt.textContent) === months) {
+          opt.classList.add('selected');
+        }
+      });
+    }
+
+    // Calculate penalty based on membership fees and time used
+    function calculatePenalty(member, overtimeMinutes) {
+      if (overtimeMinutes <= 0) return 0;
+      
+      // Calculate cost per minute based on membership fees and duration
+      const totalMinutesInMembership = member.membershipDuration * 30 * member.dailyTime;
+      const costPerMinute = member.membershipFees / totalMinutesInMembership;
+      
+      // Penalty is double the cost per minute for overtime
+      return overtimeMinutes * costPerMinute * 2;
+    }
+
+    // ⬇️ Load Members in Dropdown and List
+    function loadMembers() {
+      const select = document.getElementById("memberSelect");
+      const list = document.getElementById("memberList");
+      
+      // Clear existing options
+      select.innerHTML = '<option value="">🔽 Select Member</option>';
+      list.innerHTML = '';
+      
+      if (members.length === 0) {
+        list.innerHTML = '<p>No members added yet.</p>';
+        return;
+      }
+      
+      members.forEach((member, index) => {
+        // Add to dropdown
+        const opt = document.createElement("option");
+        opt.value = index;
+        opt.textContent = member.name;
+        select.appendChild(opt);
+        
+        // Add to list
+        const memberItem = document.createElement("div");
+        memberItem.className = "member-item";
+        memberItem.innerHTML = `
+          <div class="member-info">
+            <div class="member-name">${member.name}</div>
+            <div class="member-details">${member.dailyTime} mins/day | ₹${member.membershipFees} for ${member.membershipDuration} months</div>
+          </div>
+          <div class="member-status" id="status-${member.id}">
+            <div class="status-circle inactive">
+              <div class="status-time">00:00:00</div>
+            </div>
+            <div class="status-fees">₹0.00</div>
+            <button class="member-mark-out" onclick="markOutDirectly('${member.id}')">🔴 OUT</button>
+            <button class="member-mark-in" onclick="markInDirectly('${member.id}')">🟢 IN</button>
+          </div>
+        `;
+        list.appendChild(memberItem);
+      });
+
+      // Check for any active sessions (marked in but not out)
+      checkActiveSessions();
+      updateAllMemberStatuses();
+    }
+
+    // Mark IN directly from member list
+    function markInDirectly(memberId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      
+      const now = new Date();
+      
+      // Check if already marked in today
+      const todayRecord = attendanceRecords.find(record => 
+        record.memberId === member.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (todayRecord) {
+        alert(`${member.name} is already marked IN today at ${new Date(todayRecord.inTime).toLocaleTimeString()}`);
+        return;
+      }
+      
+      const newRecord = {
+        id: Date.now().toString(),
+        memberId: member.id,
+        memberName: member.name,
+        inTime: now.toISOString(),
+        outTime: null,
+        dailyTime: member.dailyTime,
+        membershipFees: member.membershipFees,
+        membershipDuration: member.membershipDuration
+      };
+      
+      attendanceRecords.push(newRecord);
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      currentInTime = now;
+      currentMember = member;
+      startLiveTracker();
+      startMemberTimer(member, now);
+      updateCurrentStatus(member.name, true);
+      showResult(member, newRecord);
+      
+      // Update buttons
+      updateMemberButtons(member.id, true);
+    }
+
+    // Mark OUT directly from member list
+    function markOutDirectly(memberId) {
+      const member = members.find(m => m.id === memberId);
+      if (!member) return;
+      
+      const now = new Date();
+      
+      // Find today's IN record without OUT
+      const todayRecord = attendanceRecords.find(record => 
+        record.memberId === member.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (!todayRecord) {
+        alert(`${member.name} is not marked IN today`);
+        return;
+      }
+      
+      // Update the record
+      todayRecord.outTime = now.toISOString();
+      
+      // Calculate worked time
+      const inTime = new Date(todayRecord.inTime);
+      const outTime = now;
+      const workedMilliseconds = outTime - inTime;
+      const workedMinutes = workedMilliseconds / (1000 * 60);
+      const workedSeconds = workedMilliseconds / 1000;
+      
+      // Calculate overtime and penalty
+      const overtimeMinutes = Math.max(0, workedMinutes - member.dailyTime);
+      const penalty = calculatePenalty(member, overtimeMinutes);
+      
+      // Update record with calculations
+      todayRecord.workedMinutes = workedMinutes;
+      todayRecord.workedSeconds = workedSeconds;
+      todayRecord.penalty = penalty;
+      todayRecord.overtimeMinutes = overtimeMinutes;
+      
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      // Update the member display with final values
+      const statusElement = document.getElementById(`status-${member.id}`);
+      updateMemberDisplay(member, inTime, outTime, statusElement, false);
+      
+      // Stop the live timer if this was the current member
+      if (currentMember && currentMember.id === member.id) {
+        stopLiveTracker();
+      }
+      
+      // Stop the individual member timer
+      if (memberTimers[member.id]) {
+        clearInterval(memberTimers[member.id]);
+        delete memberTimers[member.id];
+      }
+      
+      updateCurrentStatus(member.name, false);
+      showResult(member, todayRecord);
+      
+      // Update buttons
+      updateMemberButtons(member.id, false);
+    }
+
+    // Update member buttons (IN/OUT)
+    function updateMemberButtons(memberId, isIn) {
+      const statusElement = document.getElementById(`status-${memberId}`);
+      if (!statusElement) return;
+      
+      const markOutBtn = statusElement.querySelector('.member-mark-out');
+      const markInBtn = statusElement.querySelector('.member-mark-in');
+      
+      if (isIn) {
+        markOutBtn.style.display = 'block';
+        markInBtn.style.display = 'none';
+      } else {
+        markOutBtn.style.display = 'none';
+        markInBtn.style.display = 'block';
+      }
+    }
+
+    // Update status for all members
+    function updateAllMemberStatuses() {
+      const now = new Date();
+      const today = now.toDateString();
+      
+      members.forEach(member => {
+        // Find today's records for this member
+        const todayRecords = attendanceRecords.filter(record => 
+          record.memberId === member.id && 
+          new Date(record.inTime).toDateString() === today
+        );
+        
+        if (todayRecords.length > 0) {
+          const lastRecord = todayRecords[todayRecords.length - 1];
+          const statusElement = document.getElementById(`status-${member.id}`);
+          
+          if (lastRecord.outTime) {
+            // Member is clocked out - show final values
+            updateMemberDisplay(
+              member, 
+              new Date(lastRecord.inTime), 
+              new Date(lastRecord.outTime), 
+              statusElement, 
+              false
+            );
+            updateMemberButtons(member.id, false);
+          } else {
+            // Member is currently clocked in - start live timer
+            startMemberTimer(member, new Date(lastRecord.inTime));
+            updateMemberButtons(member.id, true);
+          }
+        } else {
+          updateMemberButtons(member.id, false);
+        }
+      });
+    }
+
+    // Start timer for individual member
+    function startMemberTimer(member, inTime) {
+      const statusElement = document.getElementById(`status-${member.id}`);
+      if (!statusElement) return;
+      
+      const circle = statusElement.querySelector('.status-circle');
+      const timeDisplay = statusElement.querySelector('.status-time');
+      const feesDisplay = statusElement.querySelector('.status-fees');
+      
+      circle.classList.remove('inactive');
+      circle.classList.add('active');
+      
+      // Stop any existing timer for this member
+      if (memberTimers[member.id]) {
+        clearInterval(memberTimers[member.id]);
+      }
+      
+      // Update immediately
+      updateMemberTimer(member, inTime, timeDisplay, feesDisplay, circle);
+      
+      // Set interval for continuous updates
+      memberTimers[member.id] = setInterval(() => {
+        updateMemberTimer(member, inTime, timeDisplay, feesDisplay, circle);
+      }, 1000);
+    }
+
+    // Update member timer display
+    function updateMemberTimer(member, inTime, timeDisplay, feesDisplay, circle) {
+      const now = new Date();
+      const diffMs = now - inTime;
+      const diffSec = diffMs / 1000;
+      const diffMinutes = diffSec / 60;
+      
+      // Update time display
+      const minutes = Math.floor(diffSec / 60);
+      const seconds = Math.floor(diffSec % 60);
+      timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update penalty display
+      const overtimeMinutes = Math.max(0, diffMinutes - member.dailyTime);
+      const penalty = calculatePenalty(member, overtimeMinutes);
+      feesDisplay.textContent = `₹${penalty.toFixed(2)}`;
+      
+      // Update progress circle
+      const progressPercent = Math.min((diffMinutes / member.dailyTime) * 100, 100);
+      circle.style.background = `conic-gradient(${diffMinutes > member.dailyTime ? '#e74c3c' : '#2ecc71'} ${progressPercent}%, #ecf0f1 ${progressPercent}% 100%)`;
+    }
+
+    // Update member display with static values (for clocked-out members)
+    function updateMemberDisplay(member, inTime, outTime, statusElement, isActive) {
+      const circle = statusElement.querySelector('.status-circle');
+      const timeDisplay = statusElement.querySelector('.status-time');
+      const feesDisplay = statusElement.querySelector('.status-fees');
+      
+      // Calculate worked time
+      const diffMs = outTime - inTime;
+      const diffSec = diffMs / 1000;
+      const diffMinutes = diffSec / 60;
+      
+      // Update time display
+      const minutes = Math.floor(diffSec / 60);
+      const seconds = Math.floor(diffSec % 60);
+      timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      // Update penalty display
+      const overtimeMinutes = Math.max(0, diffMinutes - member.dailyTime);
+      const penalty = calculatePenalty(member, overtimeMinutes);
+      feesDisplay.textContent = `₹${penalty.toFixed(2)}`;
+      
+      // Update circle status
+      circle.classList.remove('active');
+      circle.classList.add('inactive');
+      
+      // Update progress circle
+      const progressPercent = Math.min((diffMinutes / member.dailyTime) * 100, 100);
+      circle.style.background = `conic-gradient(${diffMinutes > member.dailyTime ? '#e74c3c' : '#2ecc71'} ${progressPercent}%, #ecf0f1 ${progressPercent}% 100%)`;
+    }
+
+    // Check for active sessions on load
+    function checkActiveSessions() {
+      const now = new Date();
+      const today = now.toDateString();
+      
+      attendanceRecords.forEach(record => {
+        if (!record.outTime && new Date(record.inTime).toDateString() === today) {
+          const member = members.find(m => m.id === record.memberId);
+          if (member) {
+            currentInTime = new Date(record.inTime);
+            currentMember = member;
+            startLiveTracker();
+            updateCurrentStatus(member.name, true);
+          }
+        }
+      });
+    }
+
+    // Start live tracker
+    function startLiveTracker() {
+      document.getElementById("liveTracker").style.display = "flex";
+      
+      if (liveTimerInterval) {
+        clearInterval(liveTimerInterval);
+      }
+      
+      liveTimerInterval = setInterval(updateLiveTracker, 100);
+      updateLiveTracker(); // Initial call
+    }
+
+    // Update live tracker display
+    function updateLiveTracker() {
+      if (!currentInTime || !currentMember) return;
+      
+      const now = new Date();
+      const diffMs = now - currentInTime;
+      const diffSec = diffMs / 1000;
+      const diffMinutes = diffSec / 60;
+      
+      // Update time display
+      const minutes = Math.floor(diffSec / 60);
+      const seconds = Math.floor(diffSec % 60);
+      
+      document.getElementById("timeValue").textContent = [
+        minutes.toString().padStart(2, '0'),
+        seconds.toString().padStart(2, '0')
+      ].join(':');
+      
+      // Update penalty display
+      const overtimeMinutes = Math.max(0, diffMinutes - currentMember.dailyTime);
+      const penalty = calculatePenalty(currentMember, overtimeMinutes);
+      document.getElementById("feesValue").textContent = `₹${penalty.toFixed(2)}`;
+      
+      // Update progress bar (based on daily time)
+      const progressPercent = Math.min((diffMinutes / currentMember.dailyTime) * 100, 100);
+      document.getElementById("progressBar").style.width = `${progressPercent}%`;
+      
+      // Change progress bar color if over time
+      document.getElementById("progressBar").style.backgroundColor = 
+        diffMinutes > currentMember.dailyTime ? '#e74c3c' : '#2ecc71';
+    }
+
+    // Stop live tracker
+    function stopLiveTracker() {
+      if (liveTimerInterval) {
+        clearInterval(liveTimerInterval);
+        liveTimerInterval = null;
+      }
+      document.getElementById("liveTracker").style.display = "none";
+      document.getElementById("progressBar").style.width = "0%";
+      currentInTime = null;
+      currentMember = null;
+    }
+
+    // Update current status display
+    function updateCurrentStatus(name, isIn) {
+      const statusElement = document.getElementById("currentStatus");
+      statusElement.className = `current-status status-${isIn ? 'in' : 'out'}`;
+      statusElement.textContent = isIn 
+        ? `🟢 ${name} is currently IN GYM`
+        : `🔴 ${name} is currently OUT`;
+    }
+
+    // ➕ Add New Member
+    function addMember() {
+      const name = document.getElementById("name").value.trim();
+      const dailyTime = parseInt(document.getElementById("dailyTime").value);
+      const membershipFees = parseInt(document.getElementById("membershipFees").value);
+
+      if (!name || isNaN(dailyTime) || isNaN(membershipFees)) {
+        alert("Please fill all fields with valid values");
+        return;
+      }
+
+      const newMember = {
+        id: Date.now().toString(),
+        name,
+        dailyTime,
+        membershipFees,
+        membershipDuration: selectedMembershipDuration,
+        joinDate: new Date().toISOString(),
+        endDate: new Date(new Date().setMonth(new Date().getMonth() + selectedMembershipDuration)).toISOString()
+      };
+
+      members.push(newMember);
+      localStorage.setItem('members', JSON.stringify(members));
+      
+      alert(`✅ Member added: ${name} for ${selectedMembershipDuration} months with ₹${membershipFees} fees`);
+      
+      // Clear form
+      document.getElementById("name").value = "";
+      document.getElementById("dailyTime").value = "";
+      document.getElementById("membershipFees").value = "";
+      
+      loadMembers();
+    }
+
+    // 🟢 Mark IN
+    function markIn() {
+      const selectedIndex = document.getElementById("memberSelect").value;
+      if (!selectedIndex) return alert("Please select member");
+      
+      const member = members[selectedIndex];
+      const now = new Date();
+      
+      // Check if already marked in today
+      const todayRecord = attendanceRecords.find(record => 
+        record.memberId === member.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (todayRecord) {
+        alert(`${member.name} is already marked IN today at ${new Date(todayRecord.inTime).toLocaleTimeString()}`);
+        return;
+      }
+      
+      const newRecord = {
+        id: Date.now().toString(),
+        memberId: member.id,
+        memberName: member.name,
+        inTime: now.toISOString(),
+        outTime: null,
+        dailyTime: member.dailyTime,
+        membershipFees: member.membershipFees,
+        membershipDuration: member.membershipDuration
+      };
+      
+      attendanceRecords.push(newRecord);
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      currentInTime = now;
+      currentMember = member;
+      startLiveTracker();
+      startMemberTimer(member, now);
+      updateCurrentStatus(member.name, true);
+      showResult(member, newRecord);
+      
+      // Update buttons
+      updateMemberButtons(member.id, true);
+    }
+
+    // 🔴 Mark OUT
+    function markOut() {
+      const selectedIndex = document.getElementById("memberSelect").value;
+      if (!selectedIndex) return alert("Please select member");
+      
+      const member = members[selectedIndex];
+      const now = new Date();
+      
+      // Find today's IN record without OUT
+      const todayRecord = attendanceRecords.find(record => 
+        record.memberId === member.id && 
+        new Date(record.inTime).toDateString() === now.toDateString() &&
+        !record.outTime
+      );
+      
+      if (!todayRecord) {
+        alert(`${member.name} is not marked IN today`);
+        return;
+      }
+      
+      // Update the record
+      todayRecord.outTime = now.toISOString();
+      
+      // Calculate worked time
+      const inTime = new Date(todayRecord.inTime);
+      const outTime = now;
+      const workedMilliseconds = outTime - inTime;
+      const workedMinutes = workedMilliseconds / (1000 * 60);
+      const workedSeconds = workedMilliseconds / 1000;
+      
+      // Calculate overtime and penalty
+      const overtimeMinutes = Math.max(0, workedMinutes - member.dailyTime);
+      const penalty = calculatePenalty(member, overtimeMinutes);
+      
+      // Update record with calculations
+      todayRecord.workedMinutes = workedMinutes;
+      todayRecord.workedSeconds = workedSeconds;
+      todayRecord.penalty = penalty;
+      todayRecord.overtimeMinutes = overtimeMinutes;
+      
+      localStorage.setItem('attendance', JSON.stringify(attendanceRecords));
+      
+      // Update the member display with final values
+      const statusElement = document.getElementById(`status-${member.id}`);
+      updateMemberDisplay(member, inTime, outTime, statusElement, false);
+      
+      // Stop the live timer if this was the current member
+      if (currentMember && currentMember.id === member.id) {
+        stopLiveTracker();
+      }
+      
+      // Stop the individual member timer
+      if (memberTimers[member.id]) {
+        clearInterval(memberTimers[member.id]);
+        delete memberTimers[member.id];
+      }
+      
+      updateCurrentStatus(member.name, false);
+      showResult(member, todayRecord);
+      
+      // Update buttons
+      updateMemberButtons(member.id, false);
+    }
+
+    // 📊 Show Result
+    function showResult(member, record) {
+      const inTime = new Date(record.inTime);
+      const outTime = record.outTime ? new Date(record.outTime) : null;
+      
+      let resultHTML = `
+        <strong>${member.name}'s Gym Session</strong><br/>
+        🆔 Member ID: ${member.id}<br/>
+        🏷️ Membership Fees: ₹${member.membershipFees} (${member.membershipDuration} months)<br/>
+        🕒 IN Time: ${inTime.toLocaleTimeString()} (${inTime.toLocaleDateString()})<br/>
+      `;
+      
+      if (outTime) {
+        // Calculate cost per minute for display
+        const totalMinutesInMembership = member.membershipDuration * 30 * member.dailyTime;
+        const costPerMinute = member.membershipFees / totalMinutesInMembership;
+        
+        resultHTML += `
+          🕒 OUT Time: ${outTime.toLocaleTimeString()}<br/>
+          ⏱️ Time Spent: ${record.workedMinutes?.toFixed(0) || 0} minutes<br/>
+          💰 Penalty Today: ₹${record.penalty?.toFixed(2) || 0}<br/>
+          📅 Membership: ${member.membershipDuration} months (until ${new Date(member.endDate).toLocaleDateString()})<br/>
+          💵 Cost per minute: ₹${costPerMinute.toFixed(4)}<br/>
+        `;
+        
+        if (record.overtimeMinutes > 0) {
+          resultHTML += `⏰ Overtime: <span class="highlight">${record.overtimeMinutes.toFixed(0)} mins</span><br/>`;
+        }
+        
+        if (record.penalty > 0) {
+          resultHTML += `⚠️ Penalty Applied: <span class="highlight">₹${record.penalty.toFixed(2)}</span><br/>`;
+        }
+        
+        if (record.workedMinutes <= member.dailyTime) {
+          resultHTML += `✔️ Stayed within allotted time<br/>`;
+        }
+      } else {
+        resultHTML += `
+          🟢 Currently in gym<br/>
+          ℹ️ Mark OUT to calculate time spent and any penalties
+        `;
+      }
+      
+      document.getElementById("result").innerHTML = resultHTML;
+    }
+
+    // Sample data for first-time users
+    function initializeSampleData() {
+      if (members.length === 0) {
+        members = [
+          {
+            id: "1",
+            name: "Rahul Sharma",
+            dailyTime: 60,
+            membershipFees: 2000,
+            membershipDuration: 3,
+            joinDate: new Date().toISOString(),
+            endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString()
+          },
+          {
+            id: "2",
+            name: "Priya Patel",
+            dailyTime: 90,
+            membershipFees: 5000,
+            membershipDuration: 6,
+            joinDate: new Date().toISOString(),
+            endDate: new Date(new Date().setMonth(new Date().getMonth() + 6)).toISOString()
+          }
+        ];
+        localStorage.setItem('members', JSON.stringify(members));
+      }
+    }
+
+    // 🔃 Initial Load
+    initializeSampleData();
+    loadMembers();
+    selectMembership(1); // Default to 1 month
+  </script>
+</body>
+</html>
